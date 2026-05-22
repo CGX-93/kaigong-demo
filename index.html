@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>开工</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:sans-serif;background:#FAF8F4;color:#1A1710;max-width:500px;margin:0 auto;}
+.page{display:none;min-height:100vh;flex-direction:column;}
+.page.on{display:flex;}
+/* HOME */
+.hero{background:#1A1710;color:#fff;padding:44px 24px 36px;position:relative;overflow:hidden;}
+.hero:before{content:'';position:absolute;top:-50px;right:-50px;width:160px;height:160px;background:#E8500A;border-radius:50%;opacity:.15;}
+.logo{font-size:52px;font-weight:900;line-height:1;}
+.logo span{display:inline-block;width:10px;height:10px;background:#E8500A;border-radius:50%;margin-left:4px;vertical-align:middle;margin-bottom:10px;}
+.slogan{font-size:15px;color:rgba(255,255,255,.6);margin-top:10px;}
+.sub{font-size:12px;color:rgba(255,255,255,.35);margin-top:6px;line-height:1.6;}
+.hbody{padding:22px 18px;flex:1;}
+.label{font-size:10px;font-weight:700;letter-spacing:2px;color:#A09890;text-transform:uppercase;margin-bottom:14px;}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:20px;}
+.card{background:#fff;border:1.5px solid #E4DED4;border-radius:14px;padding:18px 14px;cursor:pointer;transition:.2s;}
+.card:hover{border-color:#E8500A;transform:translateY(-2px);box-shadow:0 6px 20px rgba(0,0,0,.08);}
+.card-icon{font-size:26px;margin-bottom:8px;}
+.card-name{font-size:14px;font-weight:700;margin-bottom:4px;}
+.card-desc{font-size:11px;color:#A09890;line-height:1.5;}
+.fix-btn{background:#F0ECE4;border:1.5px dashed #E4DED4;border-radius:14px;padding:16px 18px;display:flex;align-items:center;gap:12px;cursor:pointer;transition:.2s;width:100%;}
+.fix-btn:hover{border-color:#E8500A;background:#FFF0E8;}
+.fix-icon{font-size:22px;}
+.fix-info{flex:1;text-align:left;}
+.fix-title{font-size:14px;font-weight:600;}
+.fix-sub{font-size:11px;color:#A09890;margin-top:2px;}
+.fix-arr{font-size:20px;color:#A09890;}
+/* QUESTION */
+.qhead{background:#fff;padding:14px 18px;border-bottom:1px solid #E4DED4;display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:9;}
+.back{width:34px;height:34px;border-radius:50%;border:1.5px solid #E4DED4;background:transparent;cursor:pointer;font-size:18px;color:#6B6559;display:flex;align-items:center;justify-content:center;}
+.pinfo{flex:1;}
+.pdir{font-size:11px;color:#A09890;margin-bottom:4px;}
+.pbar{height:4px;background:#F0ECE4;border-radius:2px;overflow:hidden;}
+.pfill{height:100%;background:#E8500A;border-radius:2px;transition:width .4s;}
+.qbody{flex:1;padding:22px 18px;}
+.qnum{font-size:11px;color:#E8500A;font-weight:700;letter-spacing:1px;margin-bottom:6px;}
+.qtxt{font-size:21px;font-weight:700;line-height:1.45;margin-bottom:22px;}
+.opts{display:flex;flex-direction:column;gap:9px;}
+.opt{background:#fff;border:1.5px solid #E4DED4;border-radius:11px;padding:13px 16px;text-align:left;cursor:pointer;display:flex;align-items:center;gap:10px;font-size:14px;color:#1A1710;font-family:sans-serif;transition:.15s;}
+.opt:hover,.opt.sel{border-color:#E8500A;background:#FFF0E8;color:#E8500A;}
+.opt.sel{font-weight:600;}
+.oe{font-size:19px;flex-shrink:0;}
+.ot{flex:1;}
+.oc{width:18px;height:18px;border-radius:50%;border:1.5px solid #E4DED4;display:flex;align-items:center;justify-content:center;font-size:10px;flex-shrink:0;}
+.opt.sel .oc{background:#E8500A;border-color:#E8500A;color:#fff;}
+.inp{width:100%;background:#fff;border:1.5px solid #E4DED4;border-radius:11px;padding:13px 16px;font-size:14px;font-family:sans-serif;color:#1A1710;outline:none;resize:vertical;min-height:90px;}
+.inp:focus{border-color:#E8500A;}
+.qfoot{padding:14px 18px;background:#fff;border-top:1px solid #E4DED4;}
+.btnp{width:100%;background:#E8500A;color:#fff;border:none;border-radius:11px;padding:15px;font-size:15px;font-weight:700;font-family:sans-serif;cursor:pointer;transition:.2s;}
+.btnp:hover{background:#FF7A3D;transform:translateY(-1px);}
+.btnp:disabled{background:#A09890;transform:none;cursor:not-allowed;}
+/* GENERATING */
+#gen{align-items:center;justify-content:center;background:#1A1710;}
+.gbox{text-align:center;padding:40px 24px;color:#fff;}
+.spin{width:56px;height:56px;border:3px solid rgba(255,255,255,.1);border-top-color:#E8500A;border-radius:50%;animation:spin .8s linear infinite;margin:0 auto 28px;}
+@keyframes spin{to{transform:rotate(360deg)}}
+.gtitle{font-size:22px;font-weight:700;margin-bottom:20px;}
+.gstep{font-size:13px;color:rgba(255,255,255,.3);margin:7px 0;transition:color .3s;}
+.gstep.active{color:#FF7A3D;}
+.gstep.done{color:rgba(255,255,255,.2);}
+/* RESULT */
+.rhead{background:#1A1710;color:#fff;padding:18px 18px 22px;}
+.rbrow{display:flex;align-items:center;gap:10px;margin-bottom:14px;}
+.rbk{background:rgba(255,255,255,.1);border:none;color:#fff;border-radius:7px;padding:5px 11px;font-size:12px;cursor:pointer;font-family:sans-serif;}
+.rtag{background:#E8500A;color:#fff;font-size:10px;font-weight:700;padding:3px 9px;border-radius:20px;}
+.rtitle{font-size:19px;font-weight:700;margin-bottom:4px;}
+.rmeta{font-size:11px;color:rgba(255,255,255,.4);}
+.rbody{flex:1;padding:16px;overflow-y:auto;}
+.wsec{background:#fff;border-radius:14px;margin-bottom:12px;border:1px solid #E4DED4;overflow:hidden;}
+.wsh{padding:12px 14px;display:flex;align-items:center;justify-content:space-between;background:#F0ECE4;border-bottom:1px solid #E4DED4;}
+.wsht{font-size:12px;font-weight:700;color:#6B6559;display:flex;align-items:center;gap:6px;}
+.cpbtn{background:#E8500A;color:#fff;border:none;border-radius:7px;padding:4px 11px;font-size:11px;font-weight:700;cursor:pointer;font-family:sans-serif;transition:.15s;}
+.cpbtn:hover{background:#FF7A3D;}
+.cpbtn.ok{background:#22A05B;}
+.wsb{padding:12px 14px;}
+.wsc{font-size:13px;line-height:1.85;color:#1A1710;white-space:pre-wrap;word-break:break-all;}
+.restart{text-align:center;padding:8px 0 20px;}
+.btns{background:#F0ECE4;color:#1A1710;border:1.5px solid #E4DED4;border-radius:11px;padding:12px 24px;font-size:14px;font-weight:600;cursor:pointer;font-family:sans-serif;}
+.btns:hover{border-color:#E8500A;color:#E8500A;}
+/* REPAIR */
+.rphead{background:#1A1710;color:#fff;padding:18px 18px 22px;}
+.rphtop{display:flex;align-items:center;gap:10px;margin-bottom:4px;}
+.bkw{width:34px;height:34px;border-radius:50%;border:1.5px solid rgba(255,255,255,.2);background:transparent;cursor:pointer;font-size:18px;color:#fff;display:flex;align-items:center;justify-content:center;}
+.rphtitle{font-size:20px;font-weight:700;}
+.rphsub{font-size:12px;color:rgba(255,255,255,.4);margin-top:4px;padding-left:44px;}
+.rpbody{flex:1;padding:18px;}
+.rpgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.rpcard{background:#fff;border:1.5px solid #E4DED4;border-radius:14px;padding:16px 12px;cursor:pointer;transition:.2s;text-align:center;}
+.rpcard:hover{border-color:#E8500A;transform:translateY(-2px);}
+.rpi{font-size:26px;margin-bottom:6px;}
+.rpn{font-size:13px;font-weight:600;margin-bottom:3px;}
+.rps{font-size:10px;color:#A09890;}
+/* DETAIL */
+.dhead{background:#fff;padding:14px 18px;border-bottom:1px solid #E4DED4;display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:9;}
+.dtitle{font-size:15px;font-weight:700;}
+.dbody{flex:1;padding:16px;overflow-y:auto;}
+.sol{background:#fff;border:1px solid #E4DED4;border-radius:14px;margin-bottom:12px;overflow:hidden;}
+.solh{background:#F0ECE4;padding:11px 14px;border-bottom:1px solid #E4DED4;}
+.soln{font-size:13px;font-weight:700;}
+.solb{padding:12px 14px;}
+.sold{font-size:12px;color:#6B6559;margin-bottom:10px;line-height:1.7;}
+.fixbox{background:#FFF0E8;border-radius:8px;padding:10px 12px;margin-bottom:10px;}
+.fixlbl{font-size:10px;font-weight:700;color:#E8500A;margin-bottom:4px;}
+.fixtxt{font-size:12px;color:#1A1710;line-height:1.75;white-space:pre-wrap;word-break:break-all;}
+/* TOAST */
+.toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%) translateY(16px);background:#22A05B;color:#fff;padding:9px 18px;border-radius:20px;font-size:12px;font-weight:600;opacity:0;transition:all .3s;z-index:999;pointer-events:none;white-space:nowrap;}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0);}
+</style>
+</head>
+<body>
+
+<div id="home" class="page on">
+  <div class="hero">
+    <div class="logo">开工<span></span></div>
+    <div class="slogan">有想法，就开工</div>
+    <div class="sub">从想法到可执行工单的 AI 创作向导</div>
+  </div>
+  <div class="hbody">
+    <div class="label">选择你的创作方向</div>
+    <div class="grid">
+      <div class="card" id="btn-ec"><div class="card-icon">🛒</div><div class="card-name">电商带货</div><div class="card-desc">把产品卖点拆成短视频工单</div></div>
+      <div class="card" id="btn-mg"><div class="card-icon">🎨</div><div class="card-name">条漫制作</div><div class="card-desc">把故事想法拆成分格脚本和画面提示词</div></div>
+      <div class="card" id="btn-dr"><div class="card-icon">🎬</div><div class="card-name">短剧制作</div><div class="card-desc">把剧情创意拆成剧本、分镜和提示词</div></div>
+      <div class="card" id="btn-ot"><div class="card-icon">✨</div><div class="card-name">其他场景</div><div class="card-desc">宣传、科普、课程、品牌内容</div></div>
+    </div>
+    <button class="fix-btn" id="btn-fix">
+      <span class="fix-icon">🚑</span>
+      <div class="fix-info"><div class="fix-title">我做了一半卡住了</div><div class="fix-sub">失败修复库 · 按症状查急救方案</div></div>
+      <span class="fix-arr">›</span>
+    </button>
+  </div>
+</div>
+
+<div id="qpage" class="page">
+  <div class="qhead">
+    <button class="back" id="qback">‹</button>
+    <div class="pinfo"><div class="pdir" id="pdir"></div><div class="pbar"><div class="pfill" id="pfill"></div></div></div>
+  </div>
+  <div class="qbody" id="qbody"></div>
+  <div class="qfoot"><button class="btnp" id="qnext" disabled>下一步</button></div>
+</div>
+
+<div id="gen" class="page">
+  <div class="gbox">
+    <div class="spin"></div>
+    <div class="gtitle">正在生成工单…</div>
+    <div class="gstep" id="gs0">📋 分析创作需求</div>
+    <div class="gstep" id="gs1">✍️ 生成脚本分镜</div>
+    <div class="gstep" id="gs2">🎨 生成 AI 提示词</div>
+    <div class="gstep" id="gs3">📦 打包执行步骤</div>
+  </div>
+</div>
+
+<div id="result" class="page">
+  <div class="rhead">
+    <div class="rbrow"><button class="rbk" id="rbk">← 首页</button><span class="rtag">工单已生成</span></div>
+    <div class="rtitle" id="rtitle"></div>
+    <div class="rmeta" id="rmeta"></div>
+  </div>
+  <div class="rbody" id="rbody"></div>
+</div>
+
+<div id="repair" class="page">
+  <div class="rphead">
+    <div class="rphtop"><button class="bkw" id="rpbk">‹</button><div class="rphtitle">🚑 失败修复库</div></div>
+    <div class="rphsub">选择你遇到的问题，查看急救方案</div>
+  </div>
+  <div class="rpbody"><div class="rpgrid" id="rpgrid"></div></div>
+</div>
+
+<div id="detail" class="page">
+  <div class="dhead"><button class="back" id="dbk">‹</button><div class="dtitle" id="dtitle"></div></div>
+  <div class="dbody" id="dbody"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+var QS = {
+  ec:[
+    {id:'pt',type:'opt',q:'你要推广什么产品？',opts:[{e:'👜',t:'包包/配饰'},{e:'👗',t:'衣服/鞋子'},{e:'💄',t:'美妆/护肤'},{e:'🍜',t:'食品/饮品'},{e:'📚',t:'课程/知识'},{e:'🏪',t:'本地门店/服务'},{e:'📦',t:'其他产品'}]},
+    {id:'pn',type:'inp',q:'产品叫什么名字？',ph:'例如：夏季通勤托特包…'},
+    {id:'bn',type:'opt',q:'产品最大卖点是什么？',opts:[{e:'💰',t:'价格实惠'},{e:'✨',t:'颜值高好看'},{e:'🔧',t:'实用耐用'},{e:'🎁',t:'送礼有面子'},{e:'⭐',t:'品质口碑好'},{e:'💊',t:'解决痛点'}]},
+    {id:'tg',type:'opt',q:'主要卖给谁？',opts:[{e:'👩‍👧',t:'宝妈/家庭'},{e:'🎓',t:'学生党'},{e:'💼',t:'上班族'},{e:'💑',t:'情侣/恋人'},{e:'🚀',t:'创业者'},{e:'👴',t:'中老年'}]},
+    {id:'iv',type:'opt',q:'你打算怎么投入制作？',opts:[{e:'🤖',t:'0预算，全AI生成'},{e:'💳',t:'有预算买工具会员'},{e:'🎥',t:'我自己出镜口播'},{e:'👥',t:'有素材有团队'}]},
+    {id:'st',type:'opt',q:'视频是什么风格？',opts:[{e:'🌸',t:'种草分享'},{e:'🔍',t:'测评对比'},{e:'🎙️',t:'直接口播'},{e:'🎭',t:'剧情反转'},{e:'🏙️',t:'场景展示'},{e:'💫',t:'高级感'}]},
+    {id:'pl',type:'opt',q:'准备发到哪个平台？',opts:[{e:'🎵',t:'抖音'},{e:'📕',t:'小红书'},{e:'📺',t:'视频号'},{e:'⚡',t:'快手'},{e:'🌐',t:'多平台'}]},
+    {id:'dr',type:'opt',q:'想做多长的视频？',opts:[{e:'⚡',t:'15秒'},{e:'🔥',t:'30秒'},{e:'✅',t:'60秒'},{e:'📖',t:'90秒以上'}]}
+  ],
+  mg:[
+    {id:'mt',type:'opt',q:'你想做哪类条漫？',opts:[{e:'💕',t:'情绪共鸣'},{e:'😂',t:'搞笑反转'},{e:'📚',t:'知识科普'},{e:'🌱',t:'成长故事'},{e:'💼',t:'职场故事'},{e:'🏷️',t:'品牌条漫'}]},
+    {id:'mh',type:'inp',q:'条漫主题是什么？',ph:'例如：一个内向女生第一次独立生活…'},
+    {id:'mc',type:'opt',q:'主角是谁？',opts:[{e:'👩',t:'女生'},{e:'👨',t:'男生'},{e:'🐱',t:'动物/宠物'},{e:'🤖',t:'虚拟角色'},{e:'🏢',t:'品牌拟人'}]},
+    {id:'ma',type:'opt',q:'你喜欢什么画风？',opts:[{e:'🌸',t:'日系清新'},{e:'🐉',t:'国漫风格'},{e:'🎀',t:'Q版可爱'},{e:'☁️',t:'治愈系'},{e:'🖤',t:'黑白漫画'},{e:'🎨',t:'厚涂插画'}]},
+    {id:'mf',type:'opt',q:'想做几格？',opts:[{e:'📦',t:'4格'},{e:'📋',t:'6-8格'},{e:'📜',t:'12格'},{e:'📏',t:'长条漫'}]}
+  ],
+  dr:[
+    {id:'dt',type:'opt',q:'你想做哪类短剧？',opts:[{e:'💔',t:'情感虐心'},{e:'🚀',t:'逆袭爽感'},{e:'👨‍👩‍👧',t:'家庭故事'},{e:'💼',t:'职场故事'},{e:'🔍',t:'悬疑反转'},{e:'😆',t:'搞笑喜剧'}]},
+    {id:'dh',type:'inp',q:'故事主题是什么？',ph:'例如：前任重逢后发现误会真相…'},
+    {id:'dr2',type:'opt',q:'主要人物关系是什么？',opts:[{e:'💑',t:'情侣/前任'},{e:'💍',t:'夫妻'},{e:'👨‍👩‍👧',t:'家人'},{e:'👔',t:'老板与员工'},{e:'🤝',t:'朋友/闺蜜'},{e:'👤',t:'陌生人'}]},
+    {id:'de',type:'opt',q:'情绪基调是什么？',opts:[{e:'😢',t:'虐心'},{e:'😤',t:'爽感'},{e:'🌈',t:'治愈温暖'},{e:'😂',t:'搞笑'},{e:'😱',t:'悬疑紧张'},{e:'🎭',t:'高级感'}]},
+    {id:'dd',type:'opt',q:'想做多长？',opts:[{e:'⚡',t:'30秒'},{e:'🔥',t:'60秒'},{e:'✅',t:'90秒'},{e:'📽️',t:'3分钟'}]}
+  ],
+  ot:[
+    {id:'ot2',type:'opt',q:'你想做什么内容？',opts:[{e:'🏢',t:'品牌/企业宣传'},{e:'📚',t:'知识科普'},{e:'🎓',t:'课程宣传'},{e:'🏪',t:'门店介绍'},{e:'🎉',t:'活动预热'},{e:'👤',t:'个人IP'}]},
+    {id:'oh',type:'inp',q:'内容主题是什么？',ph:'例如：介绍一家新开的咖啡店…'},
+    {id:'og',type:'opt',q:'希望用户看完做什么？',opts:[{e:'💡',t:'了解品牌/产品'},{e:'🚶',t:'到店消费'},{e:'➕',t:'关注账号'},{e:'📝',t:'报名/咨询'},{e:'🔄',t:'转发收藏'}]},
+    {id:'os',type:'opt',q:'想要什么风格？',opts:[{e:'💼',t:'专业正式'},{e:'🌟',t:'高级大气'},{e:'☕',t:'温暖亲切'},{e:'😄',t:'轻松搞笑'},{e:'📖',t:'简洁清晰'}]}
+  ]
+};
+
+var DNAMES = {ec:'🛒 电商带货',mg:'🎨 条漫制作',dr:'🎬 短剧制作',ot:'✨ 其他场景'};
+
+var RCAT = [
+  {id:'ic',icon:'💥',name:'图片崩了',sub:'出图效果很差'},
+  {id:'cc',icon:'👤',name:'角色不一致',sub:'前后长得不一样'},
+  {id:'vb',icon:'🎬',name:'视频不连贯',sub:'镜头接不上'},
+  {id:'sw',icon:'🎨',name:'画风不统一',sub:'风格乱飞'},
+  {id:'cf',icon:'📝',name:'文案太假',sub:'不像人说的话'},
+  {id:'nt',icon:'📉',name:'发出去没流量',sub:'没人看没互动'},
+  {id:'ls',icon:'🎤',name:'口型对不上',sub:'配音和口型错位'},
+  {id:'pw',icon:'📦',name:'产品不像实物',sub:'AI生成变形了'}
+];
+
+var RSOL = {
+  ic:[{n:'即梦出图崩了',d:'画面变形、背景混乱、多余肢体',f:'提示词末尾加：\n"质量优先,细节清晰,无变形,无多余肢体"\n\n负面提示词：\n"模糊,变形,低质量,多余手指,额外肢体"'},{n:'可灵生成不稳定',d:'每次生成结果差异很大',f:'锁定seed值：先生成一张满意的，记下seed参数，下次固定这个seed再微调\n\n建议使用"精细模式"而不是"快速模式"'}],
+  cc:[{n:'每帧角色长相不同',d:'同一人物在不同镜头里面貌变化很大',f:'创建角色锚定词，每个镜头都带上：\n"黑色短发,圆形眼镜,白色T恤,25岁女生"\n\n关键词要精确：发型颜色+标志配饰+服装颜色'},{n:'条漫角色前后不统一',d:'第一格和第三格的主角像两个人',f:'先单独生成"角色设定图"，记下完整提示词（含seed），每格都用这组提示词\n\n格式：[角色固定词]+[本格动作]+[本格背景]'}],
+  vb:[{n:'镜头之间接不上',d:'场景切换突兀、人物位置跳跃',f:'相邻镜头提示词加过渡词：\n"缓慢推进","平滑转场","连续动作"\n\n每个镜头控制2-4秒，靠剪映转场衔接'},{n:'可灵视频抖动',d:'生成的视频画面不稳定',f:'在提示词加：\n"稳定镜头,固定机位,无抖动"\n\n或改用"慢镜头"类型'}],
+  sw:[{n:'每张图风格差别很大',d:'同一条漫每格画风都不一样',f:'建立风格锁定词，每次加在最前面：\n日系：anime style,soft pastel colors,clean lineart\n国漫：Chinese comic style,bold lines,vibrant colors\n治愈：warm illustration,cozy atmosphere,gentle colors'}],
+  cf:[{n:'口播稿不像人说话',d:'读出来很生硬像广告词',f:'提示词加：\n"用口语化表达，避免书面语，像朋友推荐的语气，加感叹词和停顿"\n\n给几个你自己说话的例句，让AI模仿风格重写'},{n:'小红书标题不够吸引人',d:'标题太普通没有点击欲',f:'标题公式：[痛点/好奇]+"！"+[结果]\n例：失眠三年，睡前喝了这个竟然秒睡！\n\n加上数字：3个/7天/5分钟 效果翻倍'}],
+  nt:[{n:'抖音发出去没人看',d:'播放量很低没有自然流量',f:'检查前3秒：\n- 是否有强烈视觉冲击\n- 是否有悬念/问题\n- 是否有字幕同步\n\n发布时间：工作日晚7-9点，周末下午2-5点'},{n:'小红书笔记曝光低',d:'发出去没人点进来',f:'封面关键字要够大够清晰\n标题带1-2个搜索热词\n发布后立刻在评论区补充"使用心得"激活互动'}],
+  ls:[{n:'配音和嘴型不匹配',d:'视频里人说话但口型明显对不上',f:'方法一：用剪映"智能匹配字幕"，先导入音频让系统自动识别调整\n\n方法二：可灵支持"口型同步"功能，上传音频+视频让它自动对齐'}],
+  pw:[{n:'即梦生成的产品图变形',d:'包包衣服等产品被AI改变了形状',f:'上传真实产品图作为参考（即梦支持图生图模式）\n\n提示词加：\n"保持产品原有形状,细节准确,商品展示图"\n\n改用"产品展示"专属风格'}]
+};
+
+var curDir='', curQs=[], curIdx=0, ans={}, curAns=null;
+
+function show(id){
+  document.querySelectorAll('.page').forEach(function(p){p.classList.remove('on');});
+  document.getElementById(id).classList.add('on');
+  window.scrollTo(0,0);
+}
+
+function startDir(dir){
+  curDir=dir; curQs=QS[dir]; curIdx=0; ans={}; curAns=null;
+  show('qpage'); renderQ();
+}
+
+function renderQ(){
+  var q=curQs[curIdx], total=curQs.length;
+  var pct=Math.round(((curIdx+1)/(total+1))*100);
+  document.getElementById('pdir').textContent=DNAMES[curDir];
+  document.getElementById('pfill').style.width=pct+'%';
+  curAns=ans[q.id]||null;
+  var h='<div class="qnum">问题 '+(curIdx+1)+' / '+total+'</div><div class="qtxt">'+q.q+'</div>';
+  if(q.type==='opt'){
+    h+='<div class="opts">';
+    q.opts.forEach(function(o){
+      var s=curAns===o.t?' sel':'';
+      h+='<button class="opt'+s+'" data-val="'+o.t+'"><span class="oe">'+o.e+'</span><span class="ot">'+o.t+'</span><span class="oc">'+(s?' ✓':'')+'</span></button>';
+    });
+    h+='</div>';
+  } else {
+    h+='<textarea class="inp" id="tinp" rows="4" placeholder="'+q.ph+'">'+(curAns||'')+'</textarea>';
+  }
+  document.getElementById('qbody').innerHTML=h;
+  if(q.type==='opt'){
+    document.querySelectorAll('.opt').forEach(function(b){
+      b.addEventListener('click',function(){
+        document.querySelectorAll('.opt').forEach(function(x){x.classList.remove('sel');x.querySelector('.oc').textContent='';});
+        b.classList.add('sel'); b.querySelector('.oc').textContent=' ✓';
+        curAns=b.getAttribute('data-val'); updBtn();
+      });
+    });
+  } else {
+    document.getElementById('tinp').addEventListener('input',function(){curAns=this.value.trim();updBtn();});
+  }
+  updBtn();
+}
+
+function updBtn(){
+  var btn=document.getElementById('qnext');
+  var last=curIdx===curQs.length-1;
+  btn.disabled=!curAns;
+  btn.textContent=last?'生成工单 🚀':'下一步';
+}
+
+function nextQ(){
+  ans[curQs[curIdx].id]=curAns; curAns=null;
+  if(curIdx<curQs.length-1){curIdx++;renderQ();}
+  else{doGen();}
+}
+
+function doGen(){
+  show('gen');
+  var ss=['gs0','gs1','gs2','gs3'], i=0;
+  ss.forEach(function(s){document.getElementById(s).className='gstep';});
+  var iv=setInterval(function(){
+    if(i>0){document.getElementById(ss[i-1]).className='gstep done';}
+    if(i<ss.length){document.getElementById(ss[i]).className='gstep active';i++;}
+    else{clearInterval(iv);setTimeout(buildResult,400);}
+  },650);
+}
+
+function buildResult(){
+  var a=ans, secs=[], title='', meta='';
+  if(curDir==='ec'){
+    var pn=a.pn||'你的产品', pl=a.pl||'抖音', dr=a.dr||'60秒', st=a.st||'种草分享', tg=a.tg||'目标用户', bn=a.bn||'品质好', iv=a.iv||'';
+    var isAI=iv.indexOf('AI')>=0||iv.indexOf('0预算')>=0, isSelf=iv.indexOf('出镜')>=0;
+    title=pn+' · 带货工单'; meta=(a.pt||'产品')+' · '+pl+' · '+dr;
+    secs=[
+      {i:'🎯',t:'卖点提炼',c:'产品：'+pn+'\n核心卖点：'+bn+'\n目标人群：'+tg+'\n传播平台：'+pl},
+      {i:'📺',t:'视频标题（3个备选）',c:'① 【测评】'+pn+'实测'+bn+'，'+tg+'必看！\n② 为什么我反复回购'+pn+'？真实原因在这\n③ '+pn+' '+dr+'完整展示，'+bn+'一眼就懂'},
+      {i:'⚡',t:'开头3秒钩子',c:'方案A（痛点型）：\n"你买过'+( a.pt||'产品')+'，用了两天就后悔的吗？"\n\n方案B（反转型）：\n"本来觉得这个很贵，结果用完根本停不下来"\n\n方案C（福利型）：\n"今天拿到了一个超惊喜的'+pn+'，必须分享给你"'},
+      {i:'🎙️',t:dr+'口播脚本',c:'【开头 0-5秒】\n'+(isSelf?'（你出镜）':'（字幕+产品特写）')+'：\n"等一下，这个东西你一定要看完！"\n\n【中间 5-40秒】\n展示'+bn+'的核心场景：\n"我用它的时候发现一个很神奇的点……（展示产品）"\n\n【结尾 40-'+dr+'】\n"买之前研究了好久，选这个原因就一个——'+bn+'。\n链接在评论区，'+tg+'真的值得入手。"'},
+      {i:'🎬',t:'分镜脚本（6个镜头）',c:'镜头1 | 0-3秒 | 产品特写\n画面：'+pn+'正面展示\n'+(isAI?'提示词：高清产品展示，白色背景，专业摄影':'拍摄：固定机位，自然光')+'\n\n镜头2 | 3-10秒 | 使用场景\n画面：'+st+'风格，展示使用状态\n'+(isAI?'提示词：真实生活场景，'+tg+'使用'+pn+'':'拍摄：跟拍，手持微动')+'\n\n镜头3 | 10-20秒 | 细节放大\n画面：核心卖点特写\n'+(isAI?'提示词：极致细节，突出'+bn:'拍摄：手机靠近微距')+'\n\n镜头4 | 20-35秒 | 对比展示\n画面：使用前后对比\n\n镜头5 | 35-50秒 | 信任背书\n画面：'+(isSelf?'你的真实表情反应':'用户好评截图/五星评价')+'\n\n镜头6 | 50-'+dr+' | 结尾引导\n画面：产品+链接引导\n字幕："链接在评论区↓"'},
+      {i:'🎨',t:isAI?'即梦AI提示词':'拍摄要点',c:isAI?'产品主图：\n"'+pn+'，商业摄影，白色干净背景，高清细节，专业打光"\n\n使用场景图：\n"'+tg+'使用'+pn+'，生活方式摄影，自然光，'+st+'风格"\n\n负面提示词：\n"模糊，变形，低质量，多余物品"':'构图：三分法则，产品占1/3\n光线：窗边自然光或环形补光\n背景：纯色简洁场景\n稳定：手机支架固定'},
+      {i:'✂️',t:'剪映剪辑步骤',c:'第1步：按分镜顺序导入素材\n第2步：加背景音乐（活力或温暖分类，音量30%）\n第3步：开启"智能字幕"自动识别\n第4步：转场用"溶解"或"推移"\n第5步：片尾加"评论区链接"贴纸\n第6步：导出1080P竖版9:16'},
+      {i:'📣',t:pl+'发布文案',c:'标题：\n【亲测】'+pn+'真实体验，'+tg+'必看！'+bn+'这点真没骗你\n\n正文：\n用了两周的'+pn+'来汇报🔥\n最让我惊喜的是'+bn+'，'+tg+'用真的绝！\n链接在评论区，有问题评论我看！\n\n标签：#好物推荐 #'+tg+' #'+bn}
+    ];
+  } else if(curDir==='mg'){
+    var th=a.mh||'你的故事', tp=a.mt||'情绪共鸣', ch=a.mc||'女生', ar=a.ma||'日系清新', fr=a.mf||'8格';
+    title=(th.length>10?th.slice(0,10)+'…':th)+' · 条漫工单'; meta=tp+' · '+ar+' · '+fr;
+    var kw={'日系清新':'anime style, soft pastel colors, clean lineart','国漫风格':'Chinese comic style, bold outlines, vibrant colors','Q版可爱':'chibi style, big eyes, cute expressions','治愈系':'warm illustration, cozy atmosphere, soft watercolor','黑白漫画':'black and white manga, strong contrast','厚涂插画':'digital painting, thick paint style, rich textures'};
+    secs=[
+      {i:'📖',t:'故事大纲',c:'主题：'+th+'\n类型：'+tp+'\n主角：'+ch+'\n画风：'+ar+'\n篇幅：'+fr+'\n\n故事走向：\n开篇：建立情境，带入主角状态\n中段：制造共鸣点或冲突\n结尾：情绪释放或留下思考'},
+      {i:'👤',t:'统一角色锚定词（每格必带）',c:'示例：\n"25岁女生，黑色长发微卷，大眼睛，白色衬衫"\n\n建立角色后固定seed值，每格沿用相同提示词'},
+      {i:'🎨',t:'统一画风关键词',c:'风格锁定词（'+ar+'）：\n'+(kw[ar]||'anime style, clean lineart')+'\n\n每格提示词开头都加这组词'},
+      {i:'📋',t:'分格脚本',c:'第1格 | 开场\n画面：主角日常状态\n对白：（内心独白起点）\n提示词：[风格词]+"'+ch+'，日常场景，自然表情"\n\n第2格 | 触发点\n画面：某细节触发情绪\n对白："啊…这种感觉"\n提示词：[风格词]+"特写表情，情绪变化"\n\n第3格 | 冲突推进\n画面：情绪升级\n对白：（根据'+tp+'写具体台词）\n提示词：[风格词]+"动感构图，情绪强烈"\n\n第4格 | 转折\n画面：意想不到的转变\n对白："原来…"\n提示词：[风格词]+"惊讶表情，光线变化"\n\n第5格 | 情绪释放\n画面：情感最高点\n对白：（核心金句）\n提示词：[风格词]+"情感爆发，特效光"\n\n第6格 | 余韵结尾\n画面：故事落点，留白\n提示词：[风格词]+"宁静氛围，留白构图"'},
+      {i:'🖼️',t:'封面提示词',c:'"'+th+'，'+ar+'风格，条漫封面，主角居中，标题预留空间，高清插画"'},
+      {i:'📱',t:'发布文案',c:'小红书标题：\n"'+th+'，看到第4格破防了"\n\n正文：\n画了一个关于'+tp+'的故事 🎨\n这个感受很多人都有过吧...\n喜欢的点个赞，我继续画✍️'}
+    ];
+  } else if(curDir==='dr'){
+    var th=a.dh||'你的故事', tp=a.dt||'情感', rl=a.dr2||'情侣', em=a.de||'虐心', dr=a.dd||'60秒';
+    title=(th.length>10?th.slice(0,10)+'…':th)+' · 短剧工单'; meta=tp+' · '+em+' · '+dr;
+    var bgm={'虐心':'轻钢琴+弦乐，节奏缓慢，高潮加鼓声','爽感':'电子+鼓点，节奏强劲','治愈温暖':'吉他+轻音乐，温暖舒缓','搞笑':'活泼BGM，适当加音效','悬疑紧张':'低沉电子音+环境音','高级感':'轻爵士或极简钢琴'};
+    secs=[
+      {i:'📋',t:'故事梗概',c:'类型：'+tp+'短剧\n情绪：'+em+'\n主线：'+th+'\n人物关系：'+rl+'\n时长：'+dr},
+      {i:'👥',t:'人物设定',c:'主角A：\n性格：（根据'+em+'设定）\n外形锁定词：（填入后保持一致）\n\n主角B（'+rl+'）：\n与A的核心冲突：'+th},
+      {i:'🎭',t:'三幕剧本结构',c:'【第一幕：建立冲突（前1/4）】\n场景：'+rl+'之间的关键时刻\n核心：迅速建立冲突，让观众想看下去\n\n【第二幕：矛盾升级（中间2/4）】\n场景：误会/矛盾的具体发展\n核心：推进'+em+'情绪，每10秒一个新信息\n\n【第三幕：反转/释放（最后1/4）】\n'+(tp.indexOf('爽')>=0?'结尾：主角逆转获胜，爽感释放':tp.indexOf('情感')>=0?'结尾：情感和解或永别':'结尾：留下悬念引下集')},
+      {i:'⚡',t:'开头3秒钩子',c:'方案A（冲突型）：\n两人激烈争吵的最高点，突然切黑\n字幕："3年前，他们不是这样的"\n\n方案B（悬念型）：\n主角A一个人哭\n字幕："如果当初我没有误会他…"\n\n方案C（对话型）：\nA说："我们结束吧"\nB愣住，镜头缓缓推进'},
+      {i:'🎬',t:'分镜表',c:'镜头1 | 0-5秒 | 开头钩子\n画面：'+em+'氛围建立\n提示词："电影质感，'+em+'氛围，'+rl+'，近景"\n\n镜头2 | 5-15秒 | 冲突爆发\n画面：核心矛盾场景\n台词：（根据'+th+'写具体对白）\n\n镜头3 | 15-35秒 | 情绪推进\n画面：人物内心独白/回忆闪回\n提示词："人物特写，情绪真实，眼神焦点"\n\n镜头4 | 35-50秒 | 转折反转\n画面：故事关键转折\n\n镜头5 | 50-'+dr+' | 情绪释放\n提示词："高光时刻，情感爆发，'+em+'极致表达"'},
+      {i:'🎵',t:'BGM & 配音建议',c:'BGM：'+(bgm[em]||'根据情绪选择剪映推荐BGM')+'\n\n字幕：白色字体+黑色描边，不遮挡人物面部'},
+      {i:'📣',t:'发布文案',c:'抖音标题：\n"'+th+'，'+(em.indexOf('虐')>=0?'看完我哭了':em.indexOf('爽')>=0?'太爽了吧':'破防了')+'…（完结）"\n\n评论区钩子：\n"猜中结局的留个1"\n"下一集会怎样？评论区告诉我"'}
+    ];
+  } else {
+    var th=a.oh||'你的内容', tp=a.ot2||'品牌宣传', gl=a.og||'了解品牌', st=a.os||'专业正式';
+    title=(th.length>10?th.slice(0,10)+'…':th)+' · 内容工单'; meta=tp+' · '+st;
+    secs=[
+      {i:'🎯',t:'内容目标',c:'内容类型：'+tp+'\n主题：'+th+'\n用户行动目标：'+gl+'\n风格：'+st},
+      {i:'📝',t:'脚本结构',c:'开头（0-5秒）：\n关于'+th+'的强烈问题或场景\n\n中间（5-45秒）：\n核心信息传递，展示'+th+'的价值\n\n结尾（45-60秒）：\n引导用户'+gl+'，配合行动指引'},
+      {i:'🎨',t:'AI画面提示词',c:'主视觉：\n"'+th+'，'+st+'风格，高质感，专业摄影感"\n\n场景图：\n"真实场景，自然光，'+st+'，细节丰富"'},
+      {i:'📣',t:'发布文案',c:'标题：关于'+th+'，你需要知道这些\n\n正文：（围绕'+th+'展开，引导用户'+gl+'）\n\n结尾CTA：立即了解 / 点击报名 / 关注我们'}
+    ];
+  }
+
+  document.getElementById('rtitle').textContent=title;
+  document.getElementById('rmeta').textContent=meta;
+  var html='';
+  secs.forEach(function(s,idx){
+    html+='<div class="wsec"><div class="wsh"><div class="wsht"><span>'+s.i+'</span>'+s.t+'</div>';
+    html+='<button class="cpbtn" data-idx="'+idx+'">复制</button></div>';
+    html+='<div class="wsb"><div class="wsc">'+esc(s.c)+'</div></div></div>';
+  });
+  html+='<div class="restart"><button class="btns" id="restartBtn">← 重新开工</button></div>';
+  document.getElementById('rbody').innerHTML=html;
+
+  document.querySelectorAll('.cpbtn').forEach(function(btn,idx){
+    btn.addEventListener('click',function(){
+      var content=secs[idx].c;
+      doCopy(btn,content);
+    });
+  });
+  document.getElementById('restartBtn').addEventListener('click',function(){show('home');});
+  show('result');
+}
+
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+
+function doCopy(btn,text){
+  if(navigator.clipboard){
+    navigator.clipboard.writeText(text).then(function(){copied(btn);});
+  } else {
+    var t=document.createElement('textarea');
+    t.value=text; document.body.appendChild(t); t.select();
+    document.execCommand('copy'); document.body.removeChild(t); copied(btn);
+  }
+}
+function copied(btn){
+  btn.textContent='✓ 已复制'; btn.classList.add('ok');
+  toast('已复制到剪贴板');
+  setTimeout(function(){btn.textContent='复制';btn.classList.remove('ok');},2000);
+}
+
+function showRepair(){
+  var h='';
+  RCAT.forEach(function(r){
+    h+='<div class="rpcard" data-id="'+r.id+'"><div class="rpi">'+r.icon+'</div><div class="rpn">'+r.name+'</div><div class="rps">'+r.sub+'</div></div>';
+  });
+  document.getElementById('rpgrid').innerHTML=h;
+  document.querySelectorAll('.rpcard').forEach(function(c){
+    c.addEventListener('click',function(){showDetail(c.getAttribute('data-id'));});
+  });
+  show('repair');
+}
+
+function showDetail(id){
+  var d=RSOL[id]; if(!d)return;
+  var cat=RCAT.filter(function(r){return r.id===id;})[0];
+  document.getElementById('dtitle').textContent=cat?cat.name+' - 急救方案':'急救方案';
+  var h='';
+  d.forEach(function(s,idx){
+    h+='<div class="sol"><div class="solh"><div class="soln">'+s.n+'</div></div>';
+    h+='<div class="solb"><div class="sold">'+s.d+'</div>';
+    h+='<div class="fixbox"><div class="fixlbl">🔧 急救方案</div><div class="fixtxt">'+esc(s.f)+'</div></div>';
+    h+='<button class="cpbtn" data-sol="'+idx+'">复制急救方案</button></div></div>';
+  });
+  document.getElementById('dbody').innerHTML=h;
+  document.querySelectorAll('#dbody .cpbtn').forEach(function(btn,idx){
+    btn.addEventListener('click',function(){doCopy(btn,d[idx].f);});
+  });
+  show('detail');
+}
+
+function toast(msg){
+  var t=document.getElementById('toast');
+  t.textContent='✓ '+msg; t.classList.add('on');
+  setTimeout(function(){t.classList.remove('on');},2000);
+}
+
+// 绑定所有首页按钮
+document.getElementById('btn-ec').addEventListener('click',function(){startDir('ec');});
+document.getElementById('btn-mg').addEventListener('click',function(){startDir('mg');});
+document.getElementById('btn-dr').addEventListener('click',function(){startDir('dr');});
+document.getElementById('btn-ot').addEventListener('click',function(){startDir('ot');});
+document.getElementById('btn-fix').addEventListener('click',function(){showRepair();});
+document.getElementById('qback').addEventListener('click',function(){
+  if(curIdx>0){curIdx--;renderQ();}else{show('home');}
+});
+document.getElementById('qnext').addEventListener('click',function(){nextQ();});
+document.getElementById('rbk').addEventListener('click',function(){show('home');});
+document.getElementById('rpbk').addEventListener('click',function(){show('home');});
+document.getElementById('dbk').addEventListener('click',function(){show('repair');});
+</script>
+</body>
+</html>
